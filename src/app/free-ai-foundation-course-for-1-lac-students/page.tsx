@@ -16,15 +16,43 @@ import {
   FREE_AI_FOUNDATION_FAQS,
   FREE_AI_FOUNDATION_META,
   FREE_AI_FOUNDATION_PATH,
+  FREE_AI_FOUNDATION_TITLE,
 } from "@/data/free-ai-foundation-course";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 
-export const metadata: Metadata = createPageMetadata({
-  title: FREE_AI_FOUNDATION_META.title,
-  description: FREE_AI_FOUNDATION_META.description,
-  path: FREE_AI_FOUNDATION_META.path,
-  keywords: [...FREE_AI_FOUNDATION_META.keywords],
-});
+const courseImage = `${SITE_URL}/images/free-ai-foundation-course-og.jpg`;
+
+export const metadata: Metadata = {
+  ...createPageMetadata({
+    title: FREE_AI_FOUNDATION_META.title,
+    description: FREE_AI_FOUNDATION_META.description,
+    path: FREE_AI_FOUNDATION_META.path,
+    keywords: [...FREE_AI_FOUNDATION_META.keywords],
+  }),
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: `${SITE_URL}${FREE_AI_FOUNDATION_PATH}`,
+    siteName: SITE_NAME,
+    title: FREE_AI_FOUNDATION_TITLE,
+    description: FREE_AI_FOUNDATION_META.description,
+    images: [
+      {
+        url: courseImage,
+        width: 1200,
+        height: 630,
+        alt: FREE_AI_FOUNDATION_TITLE,
+        type: "image/jpeg",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: FREE_AI_FOUNDATION_TITLE,
+    description: FREE_AI_FOUNDATION_META.description,
+    images: [courseImage],
+  },
+};
 
 export default function FreeAiFoundationCoursePage() {
   return (

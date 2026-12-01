@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { FreeAiFoundationPayCard } from "@/components/free-ai-foundation-course/pay-card";
 import { AiToolLogo } from "@/components/free-ai-foundation-course/tool-logo";
 import {
@@ -45,6 +46,17 @@ export function FreeAiFoundationHero() {
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
             {FREE_AI_FOUNDATION_DESCRIPTION}
           </p>
+
+          <div className="mt-6 overflow-hidden rounded-2xl border border-white/20 shadow-[0_16px_40px_rgba(15,23,42,0.25)]">
+            <Image
+              src="/images/home/hero-bg-1.jpg"
+              alt="Student preparing for the ELEVEIIM Free AI Foundation Course"
+              width={1200}
+              height={630}
+              priority
+              className="h-52 w-full object-cover object-[center_30%] sm:h-60"
+            />
+          </div>
 
           <div className="mt-8">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">

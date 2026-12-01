@@ -1,65 +1,169 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Sparkles,
+} from "lucide-react";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
-import { isRemoteMediaUrl } from "@/lib/media-url";
 import { cn } from "@/lib/utils";
 import { AnimatedCounter } from "@/components/shared/motion-wrapper";
 import { GlassButton } from "@/components/shared/glass-card";
 import { HeroPromoCarousel } from "@/components/home/hero-promo-carousel";
 import type { HeroBannerData, HeroCampaignSlide } from "@/types/api-hero-banner";
 
-/** Running hero backgrounds. The first image is the lead banner. */
-const HERO_RUN_BACKGROUNDS = [
-  { src: "/images/home/hero-bg-1.jpg", position: "object-[center_center]" },
-  { src: "/images/home/hero-bg-2-group.jpg", position: "object-[center_center]" },
+/** Background slides. The first slide is solid brand blue; the rest use photos. */
+const HERO_SECTION_ADVANCE_MS = 30000;
+const SWIPE_THRESHOLD_PX = 48;
+
+const HERO_SLIDE_BACKGROUNDS = [
+  { id: "hero-slide-blue", src: "", hideCopy: false, caption: "none" },
+  { id: "hero-slide-award", src: "/images/home/hero-slide-award.jpeg", hideCopy: true, caption: "award" },
+  { id: "hero-slide-award-2", src: "/images/home/brand-%20ambassador.jpg", hideCopy: true, caption: "ambassador" },
 ] as const;
-
-const HERO_BACKGROUND_ADVANCE_MS = 6000;
-
-function HeroRunBackground() {
-  const reducedMotion = useReducedMotion();
-  const [index, setIndex] = useState(0);
-  const count = HERO_RUN_BACKGROUNDS.length;
-
-  useEffect(() => {
-    if (reducedMotion || count < 2) return;
-
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % count);
-    }, HERO_BACKGROUND_ADVANCE_MS);
-
-    return () => window.clearInterval(timer);
-  }, [reducedMotion, count]);
-
-  return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden>
-      {HERO_RUN_BACKGROUNDS.map((slide, slideIndex) => (
-        <Image
-          key={slide.src}
-          src={slide.src}
-          alt=""
-          fill
-          priority={slideIndex === 0}
-          sizes="100vw"
-          className={cn(
-            "object-cover transition-opacity duration-1000",
-            slide.position,
-            slideIndex === index ? "opacity-100" : "opacity-0"
-          )}
-        />
-      ))}
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.5)_0%,rgba(0,0,0,0.22)_30%,rgba(0,0,0,0.08)_52%,rgba(0,0,0,0.22)_100%)]" />
-    </div>
-  );
-}
 
 interface HeroSectionProps {
   banner?: HeroBannerData | null;
   campaigns?: HeroCampaignSlide[];
+}
+
+interface HeroStat {
+  id: string;
+  value: number;
+  suffix: string;
+  label: string;
+}
+
+function HeroSlide({
+  data,
+  stats,
+  active,
+  backgroundSrc,
+  priority,
+  hideCopy,
+  caption,
+}: {
+  data: HeroBannerData;
+  stats: HeroStat[];
+  active: boolean;
+  backgroundSrc: string;
+  priority: boolean;
+  hideCopy: boolean;
+  caption: "none" | "award" | "ambassador";
+}) {
+  return (
+    <div
+      className="relative h-[420px] w-full min-w-full shrink-0 overflow-hidden bg-brand sm:h-[480px]"
+      aria-hidden={active ? undefined : true}
+      inert={active ? undefined : true}
+    >
+      {backgroundSrc ? (
+        <img
+          src={backgroundSrc}
+          alt=""
+          decoding="sync"
+          fetchPriority={priority ? "high" : "low"}
+          draggable={false}
+          className="pointer-events-none absolute inset-0 size-full object-cover object-center select-none"
+        />
+      ) : null}
+
+      {caption === "award" ? (
+        <div className="pointer-events-none absolute inset-x-0 top-1 z-20 px-4 text-center sm:top-2">
+          <p className="text-xl font-extrabold tracking-wide text-white sm:text-3xl">
+            #GBC<span className="text-[#e3b15a]">2026</span>HONOURS
+          </p>
+          <p className="mt-0 text-sm font-semibold text-white sm:text-xl">
+            AI & Digital Education Excellence Award – 2026
+          </p>
+        </div>
+      ) : null}
+
+      {caption === "ambassador" ? (
+        <div className="pointer-events-none absolute inset-x-0 top-1 z-20 px-4 text-center sm:top-2">
+          <p className="text-lg font-black tracking-wide text-brand-accent sm:text-2xl">
+            A FACE OF INSPIRATION. A VISION FOR THE FUTURE.
+          </p>
+          <p className="mt-1 text-sm font-semibold text-white sm:text-base">
+            Proudly welcoming Nimrit Pratap Singh as the face of ELEVEIIM.
+          </p>
+        </div>
+      ) : null}
+
+      <div className="absolute inset-0 z-10 mx-auto flex w-full max-w-7xl items-center px-4 py-8 sm:px-6 lg:px-8 lg:pb-16">
+      <div className="relative z-20 flex min-w-0 max-w-xl flex-col gap-2.5 [text-shadow:0_2px_16px_rgba(0,0,0,0.45)] lg:w-1/2">
+        {!hideCopy && data.scholarshipText ? (
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+            <Sparkles className="size-3.5" />
+            {data.scholarshipText}
+          </div>
+        ) : null}
+
+        {hideCopy ? null : (
+          <div className="space-y-2">
+            {active ? (
+              <h1 className="text-4xl font-extrabold tracking-tight text-white">
+                {SITE_NAME}
+              </h1>
+            ) : (
+              <p className="text-4xl font-extrabold tracking-tight text-white">
+                {SITE_NAME}
+              </p>
+            )}
+            <p className="text-lg font-semibold text-white sm:text-xl">
+              {data.mainHeading}
+            </p>
+            {data.subHeading ? (
+              <p className="text-sm font-medium text-white/85 sm:text-base">
+                {data.subHeading}
+              </p>
+            ) : null}
+          </div>
+        )}
+
+        {hideCopy ? null : (
+          <p className="max-w-md text-sm leading-relaxed text-white/80 sm:text-base">
+            {data.description}
+          </p>
+        )}
+
+        {hideCopy ? null : (
+          <div className="relative z-20 flex flex-wrap items-center gap-3">
+            <GlassButton href={data.buttonUrl} variant="light">
+              {data.buttonText}
+              <ArrowRight className="size-4" />
+            </GlassButton>
+          </div>
+        )}
+
+        {hideCopy ? null : (
+          <div className="flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-3 sm:gap-x-10">
+            {stats.map((stat) => (
+              <div key={stat.id}>
+                <p className="text-xl font-bold tabular-nums text-white sm:text-2xl">
+                  <AnimatedCounter
+                    value={stat.value}
+                    suffix={stat.suffix}
+                    decimals={stat.value % 1 !== 0 ? 1 : 0}
+                  />
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-white/65">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      </div>
+    </div>
+  );
 }
 
 const FALLBACK_BANNER: HeroBannerData = {
@@ -78,8 +182,8 @@ const FALLBACK_BANNER: HeroBannerData = {
 
 export function HeroSection({ banner, campaigns = [] }: HeroSectionProps) {
   const data = banner ?? FALLBACK_BANNER;
-  const hasBackground = Boolean(data.backgroundImage?.trim());
-  const stats = [
+  const slides = HERO_SLIDE_BACKGROUNDS;
+  const stats: HeroStat[] = [
     {
       id: "live-courses",
       value: data.liveCourseCount,
@@ -99,113 +203,213 @@ export function HeroSection({ banner, campaigns = [] }: HeroSectionProps) {
       label: "Success Rate",
     },
   ];
+  const reducedMotion = useReducedMotion();
+  const labelId = useId();
+  const regionRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const pointerStartX = useRef<number | null>(null);
+  const [index, setIndex] = useState(0);
+  const [userPaused, setUserPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [pageHidden, setPageHidden] = useState(
+    () => typeof document !== "undefined" && document.visibilityState === "hidden"
+  );
+  const paused = userPaused || hoverPaused || pageHidden || Boolean(reducedMotion);
+
+  const goTo = useCallback((next: number) => {
+    const count = slides.length;
+    setIndex(((next % count) + count) % count);
+  }, [slides.length]);
+  const goNext = useCallback(() => goTo(index + 1), [goTo, index]);
+  const goPrev = useCallback(() => goTo(index - 1), [goTo, index]);
+  const onAutoAdvance = useEffectEvent(() => {
+    goNext();
+  });
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const track = viewport.firstElementChild as HTMLElement | null;
+    if (!track) return;
+
+    const sync = (behavior: ScrollBehavior) => {
+      const slide = track.children[index] as HTMLElement | undefined;
+      if (slide) viewport.style.height = `${slide.offsetHeight}px`;
+      viewport.scrollTo({ left: index * viewport.clientWidth, behavior });
+    };
+
+    sync(reducedMotion ? "auto" : "smooth");
+    const onResize = () => sync("auto");
+    const onLoad = () => sync("auto");
+    const images = track.querySelectorAll("img");
+    images.forEach((img) => img.addEventListener("load", onLoad));
+    window.addEventListener("resize", onResize);
+    return () => {
+      images.forEach((img) => img.removeEventListener("load", onLoad));
+      window.removeEventListener("resize", onResize);
+    };
+  }, [index, reducedMotion]);
+
+  useEffect(() => {
+    const onChange = () => setPageHidden(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setTimeout(onAutoAdvance, HERO_SECTION_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [paused, index]);
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goNext();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goPrev();
+    } else if (event.key === " ") {
+      event.preventDefault();
+      setUserPaused((value) => !value);
+    }
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    pointerStartX.current = event.clientX;
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerStartX.current == null) return;
+    const delta = event.clientX - pointerStartX.current;
+    pointerStartX.current = null;
+    if (Math.abs(delta) < SWIPE_THRESHOLD_PX) return;
+    if (delta < 0) goNext();
+    else goPrev();
+  };
 
   return (
     <section
       id="home"
-      className={cn(
-        "relative flex min-h-[40vh] items-center overflow-hidden pt-16 pb-10 sm:pb-12",
-        hasBackground ? "bg-brand" : "bg-[#071020]"
-      )}
+      className="relative overflow-hidden bg-brand pt-16"
       aria-label="Hero banner"
     >
-      {hasBackground ? (
-        <>
-          <Image
-            src={data.backgroundImage}
-            alt=""
-            fill
-            priority
-            className="object-cover"
-            unoptimized={isRemoteMediaUrl(data.backgroundImage)}
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-brand/80" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.12),transparent_60%)]" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(255,103,0,0.1),transparent_50%)]" />
-        </>
-      ) : (
-        <HeroRunBackground />
-      )}
+      <div
+        ref={regionRef}
+        role="region"
+        aria-roledescription="carousel"
+        aria-labelledby={labelId}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onMouseEnter={() => setHoverPaused(true)}
+        onMouseLeave={() => setHoverPaused(false)}
+        onFocusCapture={() => setHoverPaused(true)}
+        onBlurCapture={(event) => {
+          if (!regionRef.current?.contains(event.relatedTarget as Node | null)) {
+            setHoverPaused(false);
+          }
+        }}
+        className="slider-section relative outline-none"
+      >
+        <p id={labelId} className="sr-only">
+          Background and headline slides
+        </p>
 
-      <div className="relative isolate z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          {/* Left — brand & CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-20 flex min-w-0 flex-col gap-5 sm:gap-6"
-          >
-            {data.scholarshipText ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.2 }}
-                className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm"
-              >
-                <Sparkles className="size-3.5" />
-                {data.scholarshipText}
-              </motion.div>
-            ) : null}
+        <div ref={viewportRef} className="overflow-hidden">
+          <div className="flex w-full items-start">
+            {slides.map((slide, slideIndex) => (
+              <HeroSlide
+                key={slide.id}
+                data={data}
+                stats={stats}
+                active={slideIndex === index}
+                backgroundSrc={slide.src}
+                hideCopy={slide.hideCopy}
+                caption={slide.caption}
+                priority={slideIndex === 1}
+              />
+            ))}
+          </div>
+        </div>
 
-            <div className="space-y-2">
-              <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-                {SITE_NAME}
-              </h1>
-              <p className="text-lg font-semibold text-white sm:text-xl">
-                {data.mainHeading}
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 sm:bottom-6">
+          <div className="pointer-events-auto mx-auto flex w-full max-w-7xl items-center justify-start gap-3 px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2">
+              <p className="text-xs font-medium tabular-nums text-white/70" aria-hidden>
+                {index + 1} / {slides.length}
               </p>
-              {data.subHeading ? (
-                <p className="text-sm font-medium text-white/85 sm:text-base">
-                  {data.subHeading}
-                </p>
-              ) : null}
-            </div>
-
-            <p className="max-w-md text-sm leading-relaxed text-white/80 sm:text-base">
-              {data.description}
-            </p>
-
-            <div className="relative z-20 flex flex-wrap items-center gap-3">
-              <GlassButton href={data.buttonUrl} variant="light">
-                {data.buttonText}
-                <ArrowRight className="size-4" />
-              </GlassButton>
-            </div>
-
-            <div className="flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-5 sm:gap-x-10">
-              {stats.map((stat) => (
-                <div key={stat.id}>
-                  <p className="text-xl font-bold tabular-nums text-white sm:text-2xl">
-                    <AnimatedCounter
-                      value={stat.value}
-                      suffix={stat.suffix}
-                      decimals={stat.value % 1 !== 0 ? 1 : 0}
+              <div className="flex items-center gap-1.5" role="tablist" aria-label="Background slides">
+                {slides.map((slide, slideIndex) => {
+                  const isActive = slideIndex === index;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={`Go to background slide ${slideIndex + 1}`}
+                      onClick={() => goTo(slideIndex)}
+                      className={cn(
+                        "h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
+                        isActive ? "w-7 bg-brand-accent" : "w-2.5 bg-white/40 hover:bg-white/65"
+                      )}
                     />
-                  </p>
-                  <p className="mt-0.5 text-xs font-medium text-white/65">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
+                  );
+                })}
+              </div>
             </div>
-          </motion.div>
 
-          {/* Right — promo carousel */}
-          <motion.div
-            initial={{ opacity: 0, x: 32 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 min-w-0"
-          >
-            <HeroPromoCarousel
-              campaigns={campaigns}
-              prioritizeFirstPhoto={!hasBackground && campaigns.length > 0}
-            />
-          </motion.div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous background slide"
+                className="inline-flex size-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:size-9"
+              >
+                <ChevronLeft className="size-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setUserPaused((value) => !value)}
+                aria-label={userPaused ? "Play background slides" : "Pause background slides"}
+                aria-pressed={userPaused}
+                className="inline-flex size-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:size-9"
+              >
+                {userPaused || reducedMotion ? (
+                  <Play className="size-3.5" aria-hidden />
+                ) : (
+                  <Pause className="size-3.5" aria-hidden />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next background slide"
+                className="inline-flex size-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:size-9"
+              >
+                <ChevronRight className="size-4" aria-hidden />
+              </button>
+            </div>
+          </div>
+
+          <p className="sr-only" aria-live="polite">
+            Background slide {index + 1} of {slides.length}
+          </p>
         </div>
       </div>
+
+      {slides[index]?.hideCopy ? null : (
+      <div className="pointer-events-none relative z-30 mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:absolute lg:inset-y-0 lg:right-0 lg:left-0 lg:flex lg:items-center lg:px-8 lg:pb-0">
+        <div className="pointer-events-auto lg:ml-auto lg:w-[calc(50%-2rem)]">
+          <HeroPromoCarousel
+            campaigns={campaigns}
+            prioritizeFirstPhoto={!data.backgroundImage?.trim() && campaigns.length > 0}
+          />
+        </div>
+      </div>
+      )}
     </section>
   );
 }
