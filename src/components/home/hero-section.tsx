@@ -18,7 +18,7 @@ import { HeroPromoCarousel } from "@/components/home/hero-promo-carousel";
 import type { HeroBannerData, HeroCampaignSlide } from "@/types/api-hero-banner";
 
 /** Background slides. The first slide is solid brand blue; the rest use photos. */
-const HERO_SECTION_ADVANCE_MS = 30000;
+const HERO_SECTION_ADVANCE_MS = 3000;
 const SWIPE_THRESHOLD_PX = 48;
 
 const HERO_SLIDE_BACKGROUNDS = [
@@ -86,8 +86,9 @@ function HeroSlide({
 
       {caption === "ambassador" ? (
         <div className="pointer-events-none absolute inset-x-0 top-1 z-20 px-4 text-center sm:top-2">
-          <p className="text-lg font-black tracking-wide text-brand-accent sm:text-2xl">
-            A FACE OF INSPIRATION. A VISION FOR THE FUTURE.
+          <p className="text-lg font-black tracking-wide sm:text-2xl">
+            <span className="text-brand-accent">A FACE OF INSPIRATION.</span>{" "}
+            <span className="text-white">A VISION FOR THE FUTURE.</span>
           </p>
           <p className="mt-1 text-sm font-semibold text-white sm:text-base">
             Proudly welcoming Nimrit Pratap Singh as the face of ELEVEIIM.
