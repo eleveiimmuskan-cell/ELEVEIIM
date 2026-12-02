@@ -22,9 +22,15 @@ const HERO_SECTION_ADVANCE_MS = 3000;
 const SWIPE_THRESHOLD_PX = 48;
 
 const HERO_SLIDE_BACKGROUNDS = [
-  { id: "hero-slide-blue", src: "", hideCopy: false, caption: "none" },
-  { id: "hero-slide-award", src: "/images/home/hero-slide-award.jpeg", hideCopy: true, caption: "award" },
-  { id: "hero-slide-award-2", src: "/images/home/brand-%20ambassador.jpg", hideCopy: true, caption: "ambassador" },
+  { id: "hero-slide-blue", src: "", mobileSrc: "", hideCopy: false, caption: "none" },
+  { id: "hero-slide-award", src: "/images/home/hero-slide-award.jpeg", mobileSrc: "/images/home/award-mobile.jpeg", hideCopy: true, caption: "award" },
+  {
+    id: "hero-slide-award-2",
+    src: "/images/home/brand-%20ambassador.jpg",
+    mobileSrc: "/images/home/brand-ambassor-mobile.jpeg",
+    hideCopy: true,
+    caption: "ambassador",
+  },
 ] as const;
 
 interface HeroSectionProps {
@@ -44,6 +50,7 @@ function HeroSlide({
   stats,
   active,
   backgroundSrc,
+  mobileSrc,
   priority,
   hideCopy,
   caption,
@@ -52,6 +59,7 @@ function HeroSlide({
   stats: HeroStat[];
   active: boolean;
   backgroundSrc: string;
+  mobileSrc: string;
   priority: boolean;
   hideCopy: boolean;
   caption: "none" | "award" | "ambassador";
@@ -63,14 +71,20 @@ function HeroSlide({
       inert={active ? undefined : true}
     >
       {backgroundSrc ? (
-        <img
-          src={backgroundSrc}
-          alt=""
-          decoding="sync"
-          fetchPriority={priority ? "high" : "low"}
-          draggable={false}
-          className="pointer-events-none absolute inset-0 size-full object-cover object-center select-none"
-        />
+        <picture className="pointer-events-none absolute inset-0 size-full">
+          {mobileSrc ? <source media="(max-width: 639px)" srcSet={mobileSrc} /> : null}
+          <img
+            src={backgroundSrc}
+            alt=""
+            decoding="sync"
+            fetchPriority={priority ? "high" : "low"}
+            draggable={false}
+            className={cn(
+              "pointer-events-none size-full object-cover object-center select-none",
+              mobileSrc && "max-sm:object-contain"
+            )}
+          />
+        </picture>
       ) : null}
 
       {caption === "award" ? (
@@ -80,18 +94,6 @@ function HeroSlide({
           </p>
           <p className="mt-0 text-sm font-semibold text-white sm:text-xl">
             AI & Digital Education Excellence Award – 2026
-          </p>
-        </div>
-      ) : null}
-
-      {caption === "ambassador" ? (
-        <div className="pointer-events-none absolute inset-x-0 top-1 z-20 px-4 text-center sm:top-2">
-          <p className="text-lg font-black tracking-wide sm:text-2xl">
-            <span className="text-brand-accent">A FACE OF INSPIRATION.</span>{" "}
-            <span className="text-white">A VISION FOR THE FUTURE.</span>
-          </p>
-          <p className="mt-1 text-sm font-semibold text-white sm:text-base">
-            Proudly welcoming Nimrit Pratap Singh as the face of ELEVEIIM.
           </p>
         </div>
       ) : null}
@@ -206,7 +208,7 @@ export function HeroSection({ banner, campaigns = [] }: HeroSectionProps) {
   ];
   const reducedMotion = useReducedMotion();
   const labelId = useId();
-  const regionRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const pointerStartX = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
@@ -291,12 +293,20 @@ export function HeroSection({ banner, campaigns = [] }: HeroSectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       className="relative overflow-hidden bg-brand pt-16"
       aria-label="Hero banner"
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
+      onFocusCapture={() => setHoverPaused(true)}
+      onBlurCapture={(event) => {
+        if (!sectionRef.current?.contains(event.relatedTarget as Node | null)) {
+          setHoverPaused(false);
+        }
+      }}
     >
       <div
-        ref={regionRef}
         role="region"
         aria-roledescription="carousel"
         aria-labelledby={labelId}
@@ -304,14 +314,6 @@ export function HeroSection({ banner, campaigns = [] }: HeroSectionProps) {
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        onMouseEnter={() => setHoverPaused(true)}
-        onMouseLeave={() => setHoverPaused(false)}
-        onFocusCapture={() => setHoverPaused(true)}
-        onBlurCapture={(event) => {
-          if (!regionRef.current?.contains(event.relatedTarget as Node | null)) {
-            setHoverPaused(false);
-          }
-        }}
         className="slider-section relative outline-none"
       >
         <p id={labelId} className="sr-only">
@@ -327,6 +329,7 @@ export function HeroSection({ banner, campaigns = [] }: HeroSectionProps) {
                 stats={stats}
                 active={slideIndex === index}
                 backgroundSrc={slide.src}
+                mobileSrc={slide.mobileSrc}
                 hideCopy={slide.hideCopy}
                 caption={slide.caption}
                 priority={slideIndex === 1}
@@ -336,7 +339,7 @@ export function HeroSection({ banner, campaigns = [] }: HeroSectionProps) {
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 sm:bottom-6">
-          <div className="pointer-events-auto mx-auto flex w-full max-w-7xl items-center justify-start gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="pointer-events-auto mx-auto hidden w-full max-w-7xl items-center justify-start gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-2">
               <p className="text-xs font-medium tabular-nums text-white/70" aria-hidden>
                 {index + 1} / {slides.length}
