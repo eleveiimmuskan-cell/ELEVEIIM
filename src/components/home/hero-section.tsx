@@ -22,12 +22,14 @@ const HERO_SECTION_ADVANCE_MS = 3000;
 const SWIPE_THRESHOLD_PX = 48;
 
 const HERO_SLIDE_BACKGROUNDS = [
-  { id: "hero-slide-blue", src: "", mobileSrc: "", hideCopy: false, caption: "none" },
-  { id: "hero-slide-award", src: "/images/home/hero-slide-award.jpeg", mobileSrc: "/images/home/award-mobile.jpeg", hideCopy: true, caption: "award" },
+  { id: "hero-slide-blue", src: "", mobileSrc: "", tabletSrc: "", mobileMax: 639, hideCopy: false, caption: "none" },
+  { id: "hero-slide-award", src: "/images/home/hero-slide-award.jpeg", mobileSrc: "/images/home/award-mobile.jpeg", tabletSrc: "", mobileMax: 639, hideCopy: true, caption: "award" },
   {
     id: "hero-slide-award-2",
     src: "/images/home/brand-%20ambassador.jpg",
     mobileSrc: "/images/home/brand-ambassor-mobile.jpeg",
+    tabletSrc: "/images/home/brand-ambassor-tab.jpeg",
+    mobileMax: 639,
     hideCopy: true,
     caption: "ambassador",
   },
@@ -51,6 +53,8 @@ function HeroSlide({
   active,
   backgroundSrc,
   mobileSrc,
+  tabletSrc,
+  mobileMax,
   priority,
   hideCopy,
   caption,
@@ -60,6 +64,8 @@ function HeroSlide({
   active: boolean;
   backgroundSrc: string;
   mobileSrc: string;
+  tabletSrc: string;
+  mobileMax: number;
   priority: boolean;
   hideCopy: boolean;
   caption: "none" | "award" | "ambassador";
@@ -72,7 +78,8 @@ function HeroSlide({
     >
       {backgroundSrc ? (
         <picture className="pointer-events-none absolute inset-0 size-full">
-          {mobileSrc ? <source media="(max-width: 639px)" srcSet={mobileSrc} /> : null}
+          {mobileSrc ? <source media={`(max-width: ${mobileMax}px)`} srcSet={mobileSrc} /> : null}
+          {tabletSrc ? <source media="(max-width: 1023px)" srcSet={tabletSrc} /> : null}
           <img
             src={backgroundSrc}
             alt=""
@@ -330,6 +337,8 @@ export function HeroSection({ banner, campaigns = [] }: HeroSectionProps) {
                 active={slideIndex === index}
                 backgroundSrc={slide.src}
                 mobileSrc={slide.mobileSrc}
+                tabletSrc={slide.tabletSrc}
+                mobileMax={slide.mobileMax}
                 hideCopy={slide.hideCopy}
                 caption={slide.caption}
                 priority={slideIndex === 1}
