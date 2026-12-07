@@ -105,6 +105,18 @@ function HeroSlide({
         </div>
       ) : null}
 
+      {caption === "ambassador" ? (
+        <div className="pointer-events-none absolute inset-x-0 top-1 z-20 hidden px-4 text-center sm:top-2 lg:block">
+          <p className="text-lg font-black tracking-wide sm:text-2xl">
+            <span className="text-brand-accent">A FACE OF INSPIRATION.</span>{" "}
+            <span className="text-white">A VISION FOR THE FUTURE.</span>
+          </p>
+          <p className="mt-1 text-sm font-semibold text-white sm:text-base">
+            Proudly welcoming Nimrit Pratap Singh as the face of ELEVEIIM.
+          </p>
+        </div>
+      ) : null}
+
       <div className="absolute inset-0 z-10 mx-auto flex w-full max-w-7xl items-center px-4 py-8 sm:px-6 lg:px-8 lg:pb-16">
       <div className="relative z-20 flex min-w-0 max-w-xl flex-col gap-2.5 [text-shadow:0_2px_16px_rgba(0,0,0,0.45)] lg:w-1/2">
         {!hideCopy && data.scholarshipText ? (
