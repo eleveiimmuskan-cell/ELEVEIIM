@@ -328,10 +328,21 @@ function CollegeSplash() {
           </p>
         </div>
       </div>
-      <div className="mt-2 flex justify-center">
-        <p className="inline-flex justify-center rounded-full bg-gradient-to-r from-brand via-[#1566d4] to-brand-accent px-3.5 py-1.5 text-[13px] font-bold tracking-tight text-white shadow-soft sm:text-sm">
-          6-Month Industry Courses
-        </p>
+      <div className="mt-2 flex flex-wrap justify-center gap-1.5 sm:flex-nowrap sm:gap-2">
+        {(
+          [
+            "45-Days Industry Courses",
+            "3-Month Industry Courses",
+            "6-Month Industry Courses",
+          ] as const
+        ).map((label) => (
+          <p
+            key={label}
+            className="inline-flex justify-center rounded-full bg-gradient-to-r from-brand via-[#1566d4] to-brand-accent px-3 py-1.5 text-[12px] font-bold tracking-tight text-white shadow-soft sm:px-3.5 sm:text-[13px]"
+          >
+            {label}
+          </p>
+        ))}
       </div>
     </div>
   );
