@@ -10,8 +10,23 @@ import {
   type CollegeStudentFormCollege,
 } from "@/services/college-student-form.service";
 
+const COLLEGE_FORM_DURATIONS = ["45 Days", "3-Month", "6-Month"] as const;
+
+const SELECT_CHEVRON = {
+  backgroundImage:
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
+} as const;
+
 function digitsPhone(value: string) {
   return value.replace(/\D/g, "").slice(0, 10);
+}
+
+function registrationRemarks(duration: string, remarks: string) {
+  const note = remarks.trim();
+  const chosen = duration.trim();
+  if (!chosen) return note || undefined;
+  const line = `Duration: ${chosen}`;
+  return note ? `${line}\n${note}` : line;
 }
 
 function fieldClass(invalid?: boolean) {
@@ -34,6 +49,7 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [courseId, setCourseId] = useState("");
+  const [duration, setDuration] = useState<string>("3-Month");
   const [remarks, setRemarks] = useState("");
   const [error, setError] = useState("");
   const [nameError, setNameError] = useState("");
@@ -139,7 +155,7 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
               email: email.trim() || undefined,
               courseId: courseId || undefined,
               interestedCourse: course?.title,
-              remarks: remarks.trim() || undefined,
+              remarks: registrationRemarks(duration, remarks),
             });
             setUpdated(result.created === false);
             setDone(true);
@@ -210,15 +226,27 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
                 value={courseId}
                 onChange={(event) => setCourseId(event.target.value)}
                 className={cn(fieldClass(), "appearance-none bg-[length:1rem] bg-[right_0.85rem_center] bg-no-repeat pr-10")}
-                style={{
-                  backgroundImage:
-                    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-                }}
+                style={SELECT_CHEVRON}
               >
                 <option value="">Select a course</option>
                 {college.courses.map((course) => (
                   <option key={course.id} value={course.id}>
                     {course.title}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Duration">
+              <select
+                value={duration}
+                onChange={(event) => setDuration(event.target.value)}
+                className={cn(fieldClass(), "appearance-none bg-[length:1rem] bg-[right_0.85rem_center] bg-no-repeat pr-10")}
+                style={SELECT_CHEVRON}
+              >
+                <option value="">Select a duration</option>
+                {COLLEGE_FORM_DURATIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
                   </option>
                 ))}
               </select>
