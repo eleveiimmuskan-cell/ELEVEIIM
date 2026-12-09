@@ -280,18 +280,18 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
         ) : null}
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate-500 sm:shrink-0">
+          <p className="text-xs text-slate-500">
             Required fields are marked with *
           </p>
-          <QuickResponseCall collegeId={collegeId} />
           <button
             type="submit"
             disabled={busy}
-            className="h-12 w-full rounded-xl bg-brand px-6 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-[#1566d4] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-60 sm:h-11 sm:w-auto sm:shrink-0"
+            className="h-12 w-full rounded-xl bg-brand px-6 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-[#1566d4] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-60 sm:h-11 sm:w-auto"
           >
             {busy ? "Submitting…" : "Submit registration"}
           </button>
         </div>
+        <QuickResponseCall collegeId={collegeId} className="mt-2" />
       </form>
     </Shell>
   );
@@ -391,7 +391,7 @@ function QuickResponseCall({
   if (collegeId !== QUICK_RESPONSE_COLLEGE_ID) return null;
 
   return (
-    <p className={cn("whitespace-nowrap text-center text-[11px] leading-4 text-slate-500", className)}>
+    <p className={cn("text-left text-[11px] leading-4 text-slate-500 sm:text-xs", className)}>
       Call us for a quick response:{" "}
       <a
         href={phoneTelHref}
