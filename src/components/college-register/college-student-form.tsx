@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api/client";
 import { BrandImage } from "@/components/common/brand-image";
-import { CONTACT_PHONE, phoneTelHref } from "@/data/site";
+import { phoneTelHref } from "@/data/site";
 import { cn } from "@/lib/utils";
 import {
   fetchCollegeStudentForm,
@@ -399,12 +399,12 @@ function QuickResponseCall({
 
   return (
     <p className={cn("text-left text-[11px] leading-4 text-slate-500 sm:text-xs", className)}>
-      Call us for a quick response:{" "}
+      Need quick assistance? Call us:{" "}
       <a
         href={phoneTelHref}
         className="font-semibold text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
       >
-        {CONTACT_PHONE.display}
+        +91 90563 63535
       </a>
     </p>
   );
