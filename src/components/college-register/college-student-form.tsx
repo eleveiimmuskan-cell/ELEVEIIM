@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api/client";
 import { BrandImage } from "@/components/common/brand-image";
+import { CONTACT_PHONE, phoneTelHref } from "@/data/site";
 import { cn } from "@/lib/utils";
 import {
   fetchCollegeStudentForm,
@@ -11,6 +12,8 @@ import {
 } from "@/services/college-student-form.service";
 
 const COLLEGE_FORM_DURATIONS = ["45 Days", "3-Month", "6-Month"] as const;
+
+const QUICK_RESPONSE_COLLEGE_ID = "0e4a90ea-ebf5-4edd-bddf-33260bb7f581";
 
 const SELECT_CHEVRON = {
   backgroundImage:
@@ -122,6 +125,7 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
               ? `Your details were updated for ${college.name}. Our counsellor will contact you.`
               : `Thank you. Your registration for ${college.name} was submitted. Our counsellor will contact you.`}
           </p>
+          <QuickResponseCall collegeId={collegeId} />
         </div>
       </Shell>
     );
@@ -287,6 +291,7 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
             {busy ? "Submitting…" : "Submit registration"}
           </button>
         </div>
+        <QuickResponseCall collegeId={collegeId} />
       </form>
     </Shell>
   );
@@ -372,6 +377,32 @@ function CollegeSplash() {
           </p>
         ))}
       </div>
+    </div>
+  );
+}
+
+function QuickResponseCall({ collegeId }: { collegeId: string }) {
+  if (collegeId !== QUICK_RESPONSE_COLLEGE_ID) return null;
+
+  return (
+    <div className="mt-6 border-t border-slate-100 pt-5 text-center">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+        Call us for a quick response
+      </p>
+      <a
+        href={phoneTelHref}
+        className="mt-2 inline-flex items-center gap-2 rounded-full bg-slate-50 px-4 py-2 text-[15px] font-semibold tracking-tight text-brand ring-1 ring-slate-200 transition-colors hover:bg-brand hover:text-white hover:ring-brand focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/25"
+      >
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden>
+          <path
+            d="M7.5 3.8h2.1c.4 0 .8.3.9.7l.8 2.4a1 1 0 0 1-.3 1.1L9.6 9.2a12.6 12.6 0 0 0 5.2 5.2l1.2-1.4a1 1 0 0 1 1.1-.3l2.4.8c.4.1.7.5.7.9v2.1c0 .6-.4 1-1 1A15.2 15.2 0 0 1 3.8 6.8c0-.6.4-1 1-1Z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+        </svg>
+        {CONTACT_PHONE.display}
+      </a>
     </div>
   );
 }
