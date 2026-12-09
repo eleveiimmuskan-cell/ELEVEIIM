@@ -7,6 +7,7 @@ export type CollegeStudentFormCollege = {
   collegeCode: string;
   city: string | null;
   courses: Array<{ id: string; title: string; fee: number }>;
+  duration?: string | null;
 };
 
 export type CollegeStudentFormSubmit = {
@@ -16,6 +17,7 @@ export type CollegeStudentFormSubmit = {
   courseId?: string;
   interestedCourse?: string;
   remarks?: string;
+  duration?: string;
 };
 
 function collegeStudentFormUrl(collegeId: string) {

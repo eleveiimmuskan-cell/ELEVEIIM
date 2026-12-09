@@ -11,7 +11,13 @@ import {
   type CollegeStudentFormCollege,
 } from "@/services/college-student-form.service";
 
-const COLLEGE_FORM_DURATIONS = ["45 Days", "3-Month", "6-Month"] as const;
+const COLLEGE_FORM_DURATIONS = [
+  { value: "45-days", label: "45 Days" },
+  { value: "3-month", label: "3-Month" },
+  { value: "6-month", label: "6-Month" },
+] as const;
+
+const DEFAULT_COLLEGE_DURATION = "3-month";
 
 const QUICK_RESPONSE_COLLEGE_ID = "0e4a90ea-ebf5-4edd-bddf-33260bb7f581";
 
@@ -22,14 +28,6 @@ const SELECT_CHEVRON = {
 
 function digitsPhone(value: string) {
   return value.replace(/\D/g, "").slice(0, 10);
-}
-
-function registrationRemarks(duration: string, remarks: string) {
-  const note = remarks.trim();
-  const chosen = duration.trim();
-  if (!chosen) return note || undefined;
-  const line = `Duration: ${chosen}`;
-  return note ? `${line}\n${note}` : line;
 }
 
 function fieldClass(invalid?: boolean) {
@@ -52,7 +50,7 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [courseId, setCourseId] = useState("");
-  const [duration, setDuration] = useState<string>("3-Month");
+  const [duration, setDuration] = useState<string>(DEFAULT_COLLEGE_DURATION);
   const [remarks, setRemarks] = useState("");
   const [error, setError] = useState("");
   const [nameError, setNameError] = useState("");
@@ -65,7 +63,15 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
     let cancelled = false;
     fetchCollegeStudentForm(collegeId)
       .then((row) => {
-        if (!cancelled) setCollege(row);
+        if (cancelled) return;
+        setCollege(row);
+        const fromApi = row.duration?.trim();
+        if (
+          fromApi &&
+          COLLEGE_FORM_DURATIONS.some((option) => option.value === fromApi)
+        ) {
+          setDuration(fromApi);
+        }
       })
       .catch((err) => {
         if (!cancelled) {
@@ -159,7 +165,8 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
               email: email.trim() || undefined,
               courseId: courseId || undefined,
               interestedCourse: course?.title,
-              remarks: registrationRemarks(duration, remarks),
+              remarks: remarks.trim() || undefined,
+              duration: duration.trim() || undefined,
             });
             setUpdated(result.created === false);
             setDone(true);
@@ -249,8 +256,8 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
               >
                 <option value="">Select a duration</option>
                 {COLLEGE_FORM_DURATIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
+                  <option key={option.value} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
               </select>
