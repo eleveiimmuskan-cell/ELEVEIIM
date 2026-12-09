@@ -125,7 +125,7 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
               ? `Your details were updated for ${college.name}. Our counsellor will contact you.`
               : `Thank you. Your registration for ${college.name} was submitted. Our counsellor will contact you.`}
           </p>
-          <QuickResponseCall collegeId={collegeId} />
+          <QuickResponseCall collegeId={collegeId} className="mt-4" />
         </div>
       </Shell>
     );
@@ -280,18 +280,18 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
         ) : null}
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="order-2 text-xs text-slate-500 sm:order-1">
+          <p className="text-xs text-slate-500 sm:shrink-0">
             Required fields are marked with *
           </p>
+          <QuickResponseCall collegeId={collegeId} />
           <button
             type="submit"
             disabled={busy}
-            className="order-1 h-12 w-full rounded-xl bg-brand px-6 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-[#1566d4] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-60 sm:order-2 sm:h-11 sm:w-auto"
+            className="h-12 w-full rounded-xl bg-brand px-6 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-[#1566d4] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-60 sm:h-11 sm:w-auto sm:shrink-0"
           >
             {busy ? "Submitting…" : "Submit registration"}
           </button>
         </div>
-        <QuickResponseCall collegeId={collegeId} />
       </form>
     </Shell>
   );
@@ -381,29 +381,25 @@ function CollegeSplash() {
   );
 }
 
-function QuickResponseCall({ collegeId }: { collegeId: string }) {
+function QuickResponseCall({
+  collegeId,
+  className,
+}: {
+  collegeId: string;
+  className?: string;
+}) {
   if (collegeId !== QUICK_RESPONSE_COLLEGE_ID) return null;
 
   return (
-    <div className="mt-6 border-t border-slate-100 pt-5 text-center">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-        Call us for a quick response
-      </p>
+    <p className={cn("whitespace-nowrap text-center text-[11px] leading-4 text-slate-500", className)}>
+      Call us for a quick response:{" "}
       <a
         href={phoneTelHref}
-        className="mt-2 inline-flex items-center gap-2 rounded-full bg-slate-50 px-4 py-2 text-[15px] font-semibold tracking-tight text-brand ring-1 ring-slate-200 transition-colors hover:bg-brand hover:text-white hover:ring-brand focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/25"
+        className="font-semibold text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
       >
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden>
-          <path
-            d="M7.5 3.8h2.1c.4 0 .8.3.9.7l.8 2.4a1 1 0 0 1-.3 1.1L9.6 9.2a12.6 12.6 0 0 0 5.2 5.2l1.2-1.4a1 1 0 0 1 1.1-.3l2.4.8c.4.1.7.5.7.9v2.1c0 .6-.4 1-1 1A15.2 15.2 0 0 1 3.8 6.8c0-.6.4-1 1-1Z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-          />
-        </svg>
         {CONTACT_PHONE.display}
       </a>
-    </div>
+    </p>
   );
 }
 
