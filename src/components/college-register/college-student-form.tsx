@@ -21,6 +21,8 @@ const DEFAULT_COLLEGE_DURATION = "3-month";
 
 const QUICK_RESPONSE_COLLEGE_ID = "0e4a90ea-ebf5-4edd-bddf-33260bb7f581";
 
+const COUNTRY_CODE_COLLEGE_ID = "03867529-4a9b-4a7a-856a-5820bb7cc3f3";
+
 const SELECT_CHEVRON = {
   backgroundImage:
     "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 24 24'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
@@ -28,6 +30,15 @@ const SELECT_CHEVRON = {
 
 function digitsPhone(value: string) {
   return value.replace(/\D/g, "").slice(0, 10);
+}
+
+function indiaPhoneDigits(value: string) {
+  const trimmed = value.trim();
+  let digits = trimmed.replace(/\D/g, "");
+  const hasCountryCode = trimmed.startsWith("+91") || trimmed.startsWith("91 ");
+  if (hasCountryCode && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.startsWith("91") && digits.length > 10) digits = digits.slice(2);
+  return digits.slice(0, 10);
 }
 
 function fieldClass(invalid?: boolean) {
@@ -212,11 +223,25 @@ export function CollegeStudentForm({ collegeId }: { collegeId: string }) {
                 required
                 inputMode="numeric"
                 autoComplete="tel"
-                value={phone}
+                value={
+                  collegeId === COUNTRY_CODE_COLLEGE_ID
+                    ? phone
+                      ? `+91 ${phone}`
+                      : "+91 "
+                    : phone
+                }
                 aria-invalid={Boolean(phoneError) || undefined}
-                placeholder="10-digit mobile number"
+                placeholder={
+                  collegeId === COUNTRY_CODE_COLLEGE_ID
+                    ? "+91 10-digit mobile number"
+                    : "10-digit mobile number"
+                }
                 onChange={(event) => {
-                  setPhone(digitsPhone(event.target.value));
+                  setPhone(
+                    collegeId === COUNTRY_CODE_COLLEGE_ID
+                      ? indiaPhoneDigits(event.target.value)
+                      : digitsPhone(event.target.value)
+                  );
                   if (phoneError) setPhoneError("");
                 }}
                 className={fieldClass(Boolean(phoneError))}
