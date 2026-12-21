@@ -120,17 +120,17 @@ export function ScholarshipModal({ open, onOpenChange }: ScholarshipModalProps) 
                 </p>
               </div>
 
-              <div className="relative z-[6] rounded-2xl border border-brand/10 bg-white p-4 shadow-[0_8px_40px_rgba(11,99,206,0.08)] sm:p-5 md:p-6">
+              <div className="relative z-[6] rounded-2xl border border-brand/10 bg-white p-5 shadow-[0_8px_40px_rgba(11,99,206,0.08)] sm:p-6 md:p-7">
                 <h3 className="text-base font-bold text-foreground sm:text-lg">
                   Send a Quick Query
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                   Ask about scholarships, courses, or eligibility — our
                   counselors will get back to you shortly.
                 </p>
 
                 <ContactQueryForm
-                  className="mt-4"
+                  className="mt-5"
                   compact
                   defaultSubject="Scholarship Inquiry"
                   submitLabel="Submit Query"
@@ -140,7 +140,7 @@ export function ScholarshipModal({ open, onOpenChange }: ScholarshipModalProps) 
                 <Button
                   type="button"
                   variant="ghost"
-                  className="mt-2 h-10 w-full rounded-2xl text-sm font-medium text-muted-foreground hover:bg-slate-50 hover:text-foreground"
+                  className="mt-3 h-10 w-full rounded-2xl text-sm font-medium text-muted-foreground hover:bg-slate-50 hover:text-foreground"
                   onClick={() => onOpenChange(false)}
                 >
                   {modal.secondaryButtonText}

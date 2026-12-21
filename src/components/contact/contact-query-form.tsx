@@ -10,6 +10,15 @@ import {
 } from "@/services/contact.service";
 import { cn } from "@/lib/utils";
 
+function indiaPhoneDigits(value: string) {
+  const trimmed = value.trim();
+  let digits = trimmed.replace(/\D/g, "");
+  const hasCountryCode = trimmed.startsWith("+91") || trimmed.startsWith("91 ");
+  if (hasCountryCode && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.startsWith("91") && digits.length > 10) digits = digits.slice(2);
+  return digits.slice(0, 10);
+}
+
 interface ContactQueryFormProps {
   className?: string;
   /** Prefills the subject field (e.g. scholarship inquiry). */
@@ -37,6 +46,9 @@ export function ContactQueryForm({
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const fieldClass = compact
+    ? "h-10 rounded-xl px-3.5 py-2 text-sm sm:h-11"
+    : "h-11 rounded-xl px-3.5 py-2.5 text-sm sm:h-12 sm:px-4";
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,7 +59,7 @@ export function ContactQueryForm({
     try {
       const result = await submitContactForm({
         name,
-        phone,
+        phone: phone ? `+91 ${phone}` : phone,
         email,
         subject,
         message,
@@ -74,7 +86,7 @@ export function ContactQueryForm({
 
   return (
     <form
-      className={cn("relative space-y-4", className)}
+      className={cn("relative", compact ? "space-y-4" : "space-y-5", className)}
       onSubmit={onSubmit}
       noValidate
     >
@@ -101,11 +113,17 @@ export function ContactQueryForm({
         />
       </div>
 
-      <div className={cn("grid gap-4", compact ? "sm:grid-cols-2" : "sm:grid-cols-2")}>
+      <div
+        className={cn(
+          "grid sm:grid-cols-2",
+          compact ? "gap-3.5 sm:gap-4" : "gap-4 sm:gap-5"
+        )}
+      >
         <Input
           name="name"
           placeholder="Your name"
           required
+          className={fieldClass}
           value={name}
           onChange={(e) => setName(e.target.value)}
           disabled={submitting}
@@ -113,10 +131,13 @@ export function ContactQueryForm({
         <Input
           name="phone"
           type="tel"
+          inputMode="numeric"
+          autoComplete="tel"
           placeholder="Phone number"
           required
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
+          className={fieldClass}
+          value={phone ? `+91 ${phone}` : "+91 "}
+          onChange={(e) => setPhone(indiaPhoneDigits(e.target.value))}
           disabled={submitting}
         />
         <Input
@@ -124,7 +145,7 @@ export function ContactQueryForm({
           type="email"
           placeholder="Email address"
           required
-          className="sm:col-span-2"
+          className={cn("sm:col-span-2", fieldClass)}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={submitting}
@@ -133,7 +154,7 @@ export function ContactQueryForm({
           name="subject"
           placeholder="Subject"
           required
-          className="sm:col-span-2"
+          className={cn("sm:col-span-2", fieldClass)}
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           disabled={submitting}
@@ -144,6 +165,11 @@ export function ContactQueryForm({
         placeholder="Your message..."
         rows={compact ? 3 : 5}
         required
+        className={
+          compact
+            ? "min-h-24 rounded-xl px-3.5 py-2.5 text-sm"
+            : "min-h-32 rounded-xl px-3.5 py-3 text-sm sm:min-h-36 sm:px-4"
+        }
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         disabled={submitting}
@@ -168,7 +194,12 @@ export function ContactQueryForm({
 
       <Button
         type="submit"
-        className="w-full bg-brand hover:bg-brand/90"
+        className={cn(
+          "w-full bg-brand hover:bg-brand/90",
+          compact
+            ? "h-10 rounded-xl text-sm sm:h-11"
+            : "h-11 rounded-xl text-sm sm:h-12"
+        )}
         disabled={submitting}
       >
         {submitting ? "Sending…" : submitLabel}

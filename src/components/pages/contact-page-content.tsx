@@ -160,18 +160,18 @@ export function ContactPageContent({
           <StaggerItem className="flex w-full flex-col gap-5 sm:gap-6">
             <GlassCard
               hover={false}
-              className="border-brand/10 bg-white shadow-[0_8px_40px_rgba(11,99,206,0.08)]"
+              className="border-brand/10 bg-white p-5 shadow-[0_8px_40px_rgba(11,99,206,0.08)] sm:p-7 lg:p-8"
             >
               <AnimatedHeading>
                 <h2 className="text-xl font-bold sm:text-2xl">
                   We&apos;d Love to Hear From You!
                 </h2>
               </AnimatedHeading>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
                 Tell us about your goals — courses, scholarships, or placements.
                 Our counselors will get back to you shortly.
               </p>
-              <ContactQueryForm className="mt-6" />
+              <ContactQueryForm className="mt-6 sm:mt-8" />
             </GlassCard>
           </StaggerItem>
         </StaggerContainer>

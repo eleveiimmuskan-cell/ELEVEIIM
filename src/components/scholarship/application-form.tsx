@@ -22,6 +22,15 @@ import {
   submitScholarshipApplication,
 } from "@/services/scholarship-apply.service";
 
+function indiaPhoneDigits(value: string) {
+  const trimmed = value.trim();
+  let digits = trimmed.replace(/\D/g, "");
+  const hasCountryCode = trimmed.startsWith("+91") || trimmed.startsWith("91 ");
+  if (hasCountryCode && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.startsWith("91") && digits.length > 10) digits = digits.slice(2);
+  return digits.slice(0, 10);
+}
+
 interface CourseOption {
   id: string;
   title: string;
@@ -165,7 +174,7 @@ export function ScholarshipApplicationForm({
       const result = await submitScholarshipApplication({
         name,
         email,
-        phone,
+        phone: phone ? `+91 ${phone}` : phone,
         courseId,
         message,
         hp,
@@ -201,20 +210,24 @@ export function ScholarshipApplicationForm({
       ? "No courses available"
       : "Select a course";
 
+  const fieldClass =
+    "h-11 rounded-xl px-3.5 py-2.5 text-sm sm:h-12 sm:px-4";
+  const labelClass = "mb-2 block text-sm font-medium";
+
   return (
     <GlassCard
       id={SCHOLARSHIP_APPLY_SECTION_ID}
       hover={false}
-      className="scroll-mt-28 bg-white"
+      className="scroll-mt-28 bg-white p-5 sm:p-7 lg:p-8"
     >
       {showDeadlineBanner ? <ScholarshipDeadlineBanner /> : null}
       <h3 className="text-xl font-bold text-foreground">Apply for Scholarship</h3>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         {applicationsOpen
           ? "Fill out the form below. Our team will contact you within 24 hours."
           : settings.closedMessage}
       </p>
-      <form className="relative mt-6 space-y-4" onSubmit={onSubmit} noValidate>
+      <form className="relative mt-6 space-y-5 sm:mt-8" onSubmit={onSubmit} noValidate>
         <div
           aria-hidden
           className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
@@ -238,10 +251,10 @@ export function ScholarshipApplicationForm({
           />
         </div>
 
-        <fieldset disabled={formDisabled} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <fieldset disabled={formDisabled} className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
             <div>
-              <label htmlFor="name" className="mb-1.5 block text-sm font-medium">
+              <label htmlFor="name" className={labelClass}>
                 Full Name
               </label>
               <Input
@@ -249,12 +262,13 @@ export function ScholarshipApplicationForm({
                 name="name"
                 placeholder="Your name"
                 required
+                className={fieldClass}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             </div>
             <div>
-              <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
+              <label htmlFor="email" className={labelClass}>
                 Email
               </label>
               <Input
@@ -263,31 +277,32 @@ export function ScholarshipApplicationForm({
                 type="email"
                 placeholder="you@email.com"
                 required
+                className={fieldClass}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
             <div>
-              <label htmlFor="phone" className="mb-1.5 block text-sm font-medium">
+              <label htmlFor="phone" className={labelClass}>
                 Phone
               </label>
               <Input
                 id="phone"
                 name="phone"
                 type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
                 placeholder={CONTACT_PHONE.display}
                 required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                className={fieldClass}
+                value={phone ? `+91 ${phone}` : "+91 "}
+                onChange={(e) => setPhone(indiaPhoneDigits(e.target.value))}
               />
             </div>
             <div ref={coursePickerRef} className="relative">
-              <label
-                htmlFor="course-trigger"
-                className="mb-1.5 block text-sm font-medium"
-              >
+              <label htmlFor="course-trigger" className={labelClass}>
                 Preferred Course
               </label>
               <input type="hidden" name="courseId" value={courseId} required/>
@@ -300,10 +315,11 @@ export function ScholarshipApplicationForm({
                 disabled={coursePickerDisabled}
                 onClick={() => setCourseMenuOpen((open) => !open)}
                 className={cn(
-                  "flex h-8 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-2.5 py-1 text-left text-base outline-none transition-colors",
+                  "flex w-full min-w-0 items-center justify-between gap-2 border border-input bg-transparent text-left outline-none transition-colors",
+                  fieldClass,
                   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                   "disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50",
-                  "md:text-sm dark:bg-input/30"
+                  "dark:bg-input/30"
                 )}
               >
                 <span
@@ -330,7 +346,7 @@ export function ScholarshipApplicationForm({
                   id="course-listbox"
                   role="listbox"
                   aria-labelledby="course-trigger"
-                  className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-border bg-white py-1 shadow-lg dark:bg-slate-950"
+                  className="absolute z-20 mt-1.5 max-h-60 w-full overflow-auto rounded-xl border border-border bg-white py-1.5 shadow-lg dark:bg-slate-950"
                 >
                   {courses.map((course) => {
                     const isSelected = course.id === courseId;
@@ -343,7 +359,7 @@ export function ScholarshipApplicationForm({
                         <button
                           type="button"
                           className={cn(
-                            "w-full px-2.5 py-2 text-left text-sm transition-colors hover:bg-brand/10 hover:text-brand",
+                            "w-full px-3.5 py-2.5 text-left text-sm transition-colors hover:bg-brand/10 hover:text-brand sm:px-4",
                             isSelected && "bg-brand/5 font-medium text-brand"
                           )}
                           onClick={() => selectCourse(course)}
@@ -362,7 +378,7 @@ export function ScholarshipApplicationForm({
             </div>
           </div>
           <div>
-            <label htmlFor="message" className="mb-1.5 block text-sm font-medium">
+            <label htmlFor="message" className={labelClass}>
               Why are you applying for this scholarship?
             </label>
             <Textarea
@@ -371,6 +387,7 @@ export function ScholarshipApplicationForm({
               placeholder="Tell us about your background and goals..."
               rows={4}
               required
+              className="min-h-32 rounded-xl px-3.5 py-3 text-sm sm:min-h-36 sm:px-4"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />
@@ -401,7 +418,7 @@ export function ScholarshipApplicationForm({
               coursesLoading ||
               courses.length === 0
             }
-            className="w-full bg-brand-accent hover:bg-brand-accent/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-11 w-full rounded-xl bg-brand-accent text-sm hover:bg-brand-accent/90 disabled:cursor-not-allowed disabled:opacity-60 sm:h-12"
           >
             {!applicationsOpen
               ? "Applications Closed"
