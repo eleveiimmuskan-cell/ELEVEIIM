@@ -7,6 +7,8 @@ import { JsonLd } from "@/components/common/json-ld";
 import { Footer } from "@/components/footer/footer";
 import { ScholarshipCmsProvider } from "@/components/common/scholarship-cms-provider";
 import { SiteChrome } from "@/components/layout/site-chrome";
+import { AnimatedSanta } from "@/components/common/animated-santa";
+import { Snowfall } from "@/components/common/snowfall";
 import { SmoothScrollProvider } from "@/components/common/smooth-scroll";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { FacebookPixelEvents } from "@/components/analytics/FacebookPixelEvents";
@@ -82,6 +84,8 @@ export default async function RootLayout({
             >
               {children}
             </SiteChrome>
+            <Snowfall />
+            <AnimatedSanta />
           </ScholarshipCmsProvider>
         </SmoothScrollProvider>
       </body>

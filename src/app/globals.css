@@ -172,6 +172,46 @@ body:has([role="dialog"][data-state="open"]) .floating-whatsapp {
   z-index: 45 !important;
 }
 
+body:has([data-slot="dialog-overlay"][data-state="open"]) .animated-santa,
+body:has([data-slot="dialog-overlay"][data-open]) .animated-santa,
+body:has([role="dialog"][data-state="open"]) .animated-santa,
+body:has([role="dialog"][data-open]) .animated-santa,
+body:has([data-slot="dialog-overlay"][data-state="open"]) .snowfall,
+body:has([data-slot="dialog-overlay"][data-open]) .snowfall,
+body:has([role="dialog"][data-state="open"]) .snowfall,
+body:has([role="dialog"][data-open]) .snowfall {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: rgba(241, 245, 249, 0.96);
+  box-shadow:
+    0 0 0 1px rgba(148, 163, 184, 0.45),
+    0 0 7px rgba(71, 85, 105, 0.4);
+  animation-name: snowfall-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfall-fall {
+  0% {
+    transform: translate3d(0, -8px, 0);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 0px), 7.75rem, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
+}
+
 @layer utilities {
   .glass {
     @apply border border-white/60 bg-white/70 backdrop-blur-xl;
