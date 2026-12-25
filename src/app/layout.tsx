@@ -15,6 +15,8 @@ import { FacebookPixelEvents } from "@/components/analytics/FacebookPixelEvents"
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { getSiteFooter } from "@/services/footer.service";
 import { getFeaturedCourses } from "@/services/courses.service";
+import { getFestivalIconSection } from "@/services/homepage.service";
+import { isWinterFestivalIcon } from "@/types/api-festival-icon";
 import {
   getScholarshipCmsModal,
   getScholarshipCmsSettings,
@@ -46,13 +48,22 @@ export const revalidate = 60;
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [footer, featuredCourses, scholarshipSettings, scholarshipModal] =
-    await Promise.all([
-      getSiteFooter(),
-      getFeaturedCourses(5),
-      getScholarshipCmsSettings(),
-      getScholarshipCmsModal(),
-    ]);
+  const [
+    footer,
+    featuredCourses,
+    scholarshipSettings,
+    scholarshipModal,
+    festivalIcon,
+  ] = await Promise.all([
+    getSiteFooter(),
+    getFeaturedCourses(5),
+    getScholarshipCmsSettings(),
+    getScholarshipCmsModal(),
+    getFestivalIconSection(),
+  ]);
+  const showSnow = Boolean(
+    festivalIcon && isWinterFestivalIcon(festivalIcon.name)
+  );
 
   return (
     <html
@@ -84,8 +95,13 @@ export default async function RootLayout({
             >
               {children}
             </SiteChrome>
-            <Snowfall />
-            <AnimatedSanta />
+            {showSnow ? <Snowfall /> : null}
+            {festivalIcon ? (
+              <AnimatedSanta
+                src={`/api/festival-icon?v=${encodeURIComponent(festivalIcon.iconUrl)}`}
+                name={festivalIcon.name}
+              />
+            ) : null}
           </ScholarshipCmsProvider>
         </SmoothScrollProvider>
       </body>

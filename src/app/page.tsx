@@ -56,7 +56,10 @@ export default async function HomePage() {
 
   return (
     <PageTransition>
-      <HeroSection banner={heroBanner.primary} campaigns={heroBanner.campaigns} />
+      <HeroSection
+        banner={heroBanner.primary}
+        campaigns={heroBanner.campaigns}
+      />
       <TrustedPartnersSection partners={partners} />
       <FeaturedCoursesSection courses={featuredCourses} />
       <PlacementHighlightsSection stories={featuredPlacements} />

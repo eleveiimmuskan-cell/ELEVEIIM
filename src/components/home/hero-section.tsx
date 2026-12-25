@@ -202,7 +202,10 @@ const FALLBACK_BANNER: HeroBannerData = {
   successRate: 98,
 };
 
-export function HeroSection({ banner, campaigns = [] }: HeroSectionProps) {
+export function HeroSection({
+  banner,
+  campaigns = [],
+}: HeroSectionProps) {
   const data = banner ?? FALLBACK_BANNER;
   const slides = HERO_SLIDE_BACKGROUNDS;
   const stats: HeroStat[] = [

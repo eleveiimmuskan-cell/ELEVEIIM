@@ -15,6 +15,10 @@ import type {
   HeroCampaignSlide,
   HeroHomepageContent,
 } from "@/types/api-hero-banner";
+import type {
+  ApiHomeSliderItem,
+  FestivalIconData,
+} from "@/types/api-festival-icon";
 
 const DEFAULT_REVALIDATE_SECONDS = 60;
 
@@ -247,6 +251,40 @@ export const getHeroBannerSection = cache(
     } catch (error) {
       console.error("[homepage] Failed to load Hero Banner section:", error);
       return { primary: null, campaigns: [] };
+    }
+  }
+);
+
+function toFestivalIcon(
+  item: ApiHomeSliderItem | null | undefined
+): FestivalIconData | null {
+  if (!item || item.isActive === false) return null;
+  const image = item.image?.trim();
+  if (!image) return null;
+  const iconUrl = resolveMediaUrl(image);
+  if (!iconUrl) return null;
+  return {
+    name: item.name?.trim() || "Festival",
+    iconUrl,
+  };
+}
+
+/** Active top-right festival icon from `GET /home-slider/active-festival-icons`. */
+export const getFestivalIconSection = cache(
+  async (): Promise<FestivalIconData | null> => {
+    try {
+      const { data } = await apiFetch<ApiHomeSliderItem | ApiHomeSliderItem[]>(
+        "/home-slider/active-festival-icons",
+        {
+          next: { revalidate: DEFAULT_REVALIDATE_SECONDS },
+        }
+      );
+
+      const item = Array.isArray(data) ? data[0] : data;
+      return toFestivalIcon(item);
+    } catch (error) {
+      console.error("[homepage] Failed to load festival icon:", error);
+      return null;
     }
   }
 );
