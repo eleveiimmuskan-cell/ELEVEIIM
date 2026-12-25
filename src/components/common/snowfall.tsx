@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+
+type SnowflakeStyle = CSSProperties & {
+  "--snow-drift": string;
+};
 
 type Snowflake = {
   id: number;
@@ -55,21 +59,25 @@ export function Snowfall() {
       className="snowfall pointer-events-none fixed top-0 right-1 z-[56] h-[5.75rem] w-[5.75rem] overflow-hidden sm:right-3 sm:h-[7.25rem] sm:w-[7.25rem]"
       aria-hidden="true"
     >
-      {flakes.map((flake) => (
-        <span
-          key={flake.id}
-          className="snowflake"
-          style={{
-            left: `${flake.left}%`,
-            width: flake.size,
-            height: flake.size,
-            opacity: flake.opacity,
-            animationDuration: `${flake.duration}s`,
-            animationDelay: `${flake.delay}s`,
-            "--snow-drift": `${flake.drift}px`,
-          }}
-        />
-      ))}
+      {flakes.map((flake) => {
+        const style: SnowflakeStyle = {
+          left: `${flake.left}%`,
+          width: flake.size,
+          height: flake.size,
+          opacity: flake.opacity,
+          animationDuration: `${flake.duration}s`,
+          animationDelay: `${flake.delay}s`,
+          "--snow-drift": `${flake.drift}px`,
+        };
+
+        return (
+          <span
+            key={flake.id}
+            className="snowflake"
+            style={style}
+          />
+        );
+      })}
     </div>
   );
 }
