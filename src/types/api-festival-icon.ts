@@ -2,7 +2,7 @@
 export interface ApiHomeSliderItem {
   id: string;
   name: string;
-  sliderType: "slider" | "festival_ico";
+  sliderType: "slider" | "festival_ico" | "poster";
   image: string;
   mobileImage?: string | null;
   tabletImage?: string | null;
@@ -44,6 +44,13 @@ export interface HomeSliderSlide {
   mobileImageUrl: string;
   tabletImageUrl: string;
   text: string;
+}
+
+/** Active homepage poster from `GET /home-slider/active-posters`. */
+export interface HomePosterData {
+  id: string;
+  name: string;
+  imageUrl: string;
 }
 
 /** Snow belongs with Christmas / Santa / New Year icons, not every festival. */

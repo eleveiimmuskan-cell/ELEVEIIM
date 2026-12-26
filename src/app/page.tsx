@@ -1,4 +1,5 @@
 import { HeroSection } from "@/components/home/hero-section";
+import { HomePosterPopup } from "@/components/home/home-poster-popup";
 import { TrustedPartnersSection } from "@/components/home/trusted-partners";
 import { FeaturedCoursesSection } from "@/components/home/featured-courses";
 import { PlacementHighlightsSection } from "@/components/home/placement-highlights";
@@ -19,6 +20,7 @@ import {
   getBenefitsSection,
   getHeroBannerSection,
   getActiveHomeSliders,
+  getActiveHomePoster,
 } from "@/services/homepage.service";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo/metadata";
@@ -45,6 +47,7 @@ export default async function HomePage() {
     benefits,
     heroBanner,
     homeSliders,
+    homePoster,
   ] = await Promise.all([
     getActiveIndustryPartners(),
     getFeaturedCourses(3),
@@ -55,10 +58,12 @@ export default async function HomePage() {
     getBenefitsSection(),
     getHeroBannerSection(),
     getActiveHomeSliders(),
+    getActiveHomePoster(),
   ]);
 
   return (
     <PageTransition>
+      {homePoster ? <HomePosterPopup poster={homePoster} /> : null}
       <HeroSection
         banner={heroBanner.primary}
         campaigns={heroBanner.campaigns}

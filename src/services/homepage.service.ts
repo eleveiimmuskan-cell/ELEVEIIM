@@ -19,6 +19,7 @@ import {
   readFestivalIconPosition,
   type ApiHomeSliderItem,
   type FestivalIconData,
+  type HomePosterData,
   type HomeSliderSlide,
 } from "@/types/api-festival-icon";
 
@@ -286,6 +287,17 @@ function toHomeSliderSlide(item: ApiHomeSliderItem): HomeSliderSlide | null {
   };
 }
 
+function toHomePoster(item: ApiHomeSliderItem): HomePosterData | null {
+  if (item.isActive === false || item.sliderType !== "poster") return null;
+  const imageUrl = resolveMediaUrl(item.image?.trim());
+  if (!imageUrl) return null;
+  return {
+    id: item.id,
+    name: item.name?.trim() || "Poster",
+    imageUrl,
+  };
+}
+
 /** Active homepage photo slides from `GET /home-slider?sliderType=slider&isActive=true`. */
 export const getActiveHomeSliders = cache(
   async (): Promise<HomeSliderSlide[]> => {
@@ -311,6 +323,59 @@ export const getActiveHomeSliders = cache(
     } catch (error) {
       console.error("[homepage] Failed to load home slider:", error);
       return [];
+    }
+  }
+);
+
+function pickActiveHomePoster(rows: ApiHomeSliderItem[]): HomePosterData | null {
+  const posters = rows
+    .slice()
+    .sort(
+      (a, b) =>
+        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    )
+    .map(toHomePoster)
+    .filter((poster): poster is HomePosterData => poster !== null);
+
+  return posters[0] ?? null;
+}
+
+async function fetchActivePosterRows(
+  endpoint: string,
+  query?: Record<string, string | number | boolean>
+): Promise<ApiHomeSliderItem[]> {
+  const { data } = await apiFetch<ApiHomeSliderItem[]>(endpoint, {
+    query,
+    next: { revalidate: DEFAULT_REVALIDATE_SECONDS },
+  });
+  return Array.isArray(data) ? data : [];
+}
+
+/** Active homepage poster from `GET /home-slider/active-posters?limit=100`. */
+export const getActiveHomePoster = cache(
+  async (): Promise<HomePosterData | null> => {
+    try {
+      const rows = await fetchActivePosterRows("/home-slider/active-posters", {
+        limit: 100,
+      });
+      return pickActiveHomePoster(rows);
+    } catch (error) {
+      // Live API may not have `active-posters` yet (`:id` then 404s).
+      try {
+        const rows = await fetchActivePosterRows("/home-slider", {
+          sliderType: "poster",
+          isActive: true,
+          limit: 100,
+        });
+        return pickActiveHomePoster(rows);
+      } catch (fallbackError) {
+        console.error("[homepage] Failed to load home poster:", error);
+        console.error(
+          "[homepage] Failed to load home poster fallback:",
+          fallbackError
+        );
+        return null;
+      }
     }
   }
 );

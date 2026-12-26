@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useScholarshipCms } from "@/components/common/scholarship-cms-provider";
+import {
+  isHomePosterBlocking,
+  subscribeHomePosterGate,
+} from "@/lib/home-poster-gate";
 
 /** localStorage key — timestamp (ms) when the modal was last shown or dismissed */
 export const SCHOLARSHIP_MODAL_LAST_SHOWN_KEY = "eleveiim_scholarship_last_shown";
@@ -98,7 +102,7 @@ export function useScholarshipModal() {
   }, [intervalMs]);
 
   const openModal = useCallback(() => {
-    if (shouldSkip || isOpenRef.current) return;
+    if (shouldSkip || isOpenRef.current || isHomePosterBlocking()) return;
     isOpenRef.current = true;
     setIsOpen(true);
     markLastShown();
@@ -125,21 +129,41 @@ export function useScholarshipModal() {
       return;
     }
 
+    const tryOpen = () => {
+      if (!isOpenRef.current && canShowAgain() && !isHomePosterBlocking()) {
+        openModal();
+      }
+    };
+
+    let posterRetryId: number | null = null;
+
     const cancelSettle = afterPageSettles(() => {
       initialTimerRef.current = window.setTimeout(() => {
         initialTimerRef.current = null;
-        if (!isOpenRef.current && canShowAgain()) openModal();
+        tryOpen();
       }, initialDelayMs);
 
       intervalRef.current = setInterval(() => {
-        if (!isOpenRef.current && canShowAgain()) {
-          openModal();
-        }
+        tryOpen();
       }, intervalMs);
+    });
+
+    const unsubscribePoster = subscribeHomePosterGate(() => {
+      if (isHomePosterBlocking()) return;
+      if (posterRetryId !== null) window.clearTimeout(posterRetryId);
+      posterRetryId = window.setTimeout(() => {
+        posterRetryId = null;
+        tryOpen();
+      }, 350);
     });
 
     return () => {
       cancelSettle();
+      unsubscribePoster();
+      if (posterRetryId !== null) {
+        window.clearTimeout(posterRetryId);
+        posterRetryId = null;
+      }
       if (initialTimerRef.current !== null) {
         window.clearTimeout(initialTimerRef.current);
         initialTimerRef.current = null;
