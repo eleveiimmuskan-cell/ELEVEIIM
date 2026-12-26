@@ -95,11 +95,14 @@ export default async function RootLayout({
             >
               {children}
             </SiteChrome>
-            {showSnow ? <Snowfall /> : null}
+            {showSnow && festivalIcon ? (
+              <Snowfall position={festivalIcon.position} />
+            ) : null}
             {festivalIcon ? (
               <AnimatedSanta
                 src={`/api/festival-icon?v=${encodeURIComponent(festivalIcon.iconUrl)}`}
                 name={festivalIcon.name}
+                position={festivalIcon.position}
               />
             ) : null}
           </ScholarshipCmsProvider>

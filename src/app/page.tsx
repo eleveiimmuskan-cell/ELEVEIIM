@@ -18,6 +18,7 @@ import {
   getFooterCtaSection,
   getBenefitsSection,
   getHeroBannerSection,
+  getActiveHomeSliders,
 } from "@/services/homepage.service";
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo/metadata";
@@ -43,6 +44,7 @@ export default async function HomePage() {
     footerCta,
     benefits,
     heroBanner,
+    homeSliders,
   ] = await Promise.all([
     getActiveIndustryPartners(),
     getFeaturedCourses(3),
@@ -52,6 +54,7 @@ export default async function HomePage() {
     getFooterCtaSection(),
     getBenefitsSection(),
     getHeroBannerSection(),
+    getActiveHomeSliders(),
   ]);
 
   return (
@@ -59,6 +62,7 @@ export default async function HomePage() {
       <HeroSection
         banner={heroBanner.primary}
         campaigns={heroBanner.campaigns}
+        slides={homeSliders}
       />
       <TrustedPartnersSection partners={partners} />
       <FeaturedCoursesSection courses={featuredCourses} />

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import type { FestivalIconPosition } from "@/types/api-festival-icon";
+import { FESTIVAL_ICON_POSITION_CLASS } from "@/lib/festival-icon-position";
 
 type SnowflakeStyle = CSSProperties & {
   "--snow-drift": string;
@@ -28,7 +30,11 @@ function createFlakes(count: number): Snowflake[] {
   }));
 }
 
-export function Snowfall() {
+export function Snowfall({
+  position = "top_right",
+}: {
+  position?: FestivalIconPosition;
+}) {
   const [flakes, setFlakes] = useState<Snowflake[]>([]);
 
   useEffect(() => {
@@ -56,7 +62,7 @@ export function Snowfall() {
 
   return (
     <div
-      className="snowfall pointer-events-none fixed top-0 right-1 z-[56] h-[5.75rem] w-[5.75rem] overflow-hidden sm:right-3 sm:h-[7.25rem] sm:w-[7.25rem]"
+      className={`snowfall pointer-events-none fixed z-[56] h-[5.75rem] w-[5.75rem] overflow-hidden sm:h-[7.25rem] sm:w-[7.25rem] ${FESTIVAL_ICON_POSITION_CLASS[position]}`}
       aria-hidden="true"
     >
       {flakes.map((flake) => {

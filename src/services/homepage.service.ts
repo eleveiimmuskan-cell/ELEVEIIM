@@ -15,9 +15,11 @@ import type {
   HeroCampaignSlide,
   HeroHomepageContent,
 } from "@/types/api-hero-banner";
-import type {
-  ApiHomeSliderItem,
-  FestivalIconData,
+import {
+  readFestivalIconPosition,
+  type ApiHomeSliderItem,
+  type FestivalIconData,
+  type HomeSliderSlide,
 } from "@/types/api-festival-icon";
 
 const DEFAULT_REVALIDATE_SECONDS = 60;
@@ -266,10 +268,54 @@ function toFestivalIcon(
   return {
     name: item.name?.trim() || "Festival",
     iconUrl,
+    position: readFestivalIconPosition(item.position),
   };
 }
 
-/** Active top-right festival icon from `GET /home-slider/active-festival-icons`. */
+function toHomeSliderSlide(item: ApiHomeSliderItem): HomeSliderSlide | null {
+  if (item.isActive === false || item.sliderType !== "slider") return null;
+  const imageUrl = resolveMediaUrl(item.image?.trim());
+  if (!imageUrl) return null;
+  return {
+    id: item.id,
+    name: item.name?.trim() || "Slide",
+    imageUrl,
+    mobileImageUrl: resolveMediaUrl(item.mobileImage?.trim() || ""),
+    tabletImageUrl: resolveMediaUrl(item.tabletImage?.trim() || ""),
+    text: item.text?.trim() || "",
+  };
+}
+
+/** Active homepage photo slides from `GET /home-slider?sliderType=slider&isActive=true`. */
+export const getActiveHomeSliders = cache(
+  async (): Promise<HomeSliderSlide[]> => {
+    try {
+      const { data } = await apiFetch<ApiHomeSliderItem[]>("/home-slider", {
+        query: {
+          sliderType: "slider",
+          isActive: true,
+          limit: 100,
+        },
+        next: { revalidate: DEFAULT_REVALIDATE_SECONDS },
+      });
+
+      const rows = Array.isArray(data) ? data : [];
+      return rows
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        )
+        .map(toHomeSliderSlide)
+        .filter((slide): slide is HomeSliderSlide => slide !== null);
+    } catch (error) {
+      console.error("[homepage] Failed to load home slider:", error);
+      return [];
+    }
+  }
+);
+
+/** Active festival icon from `GET /home-slider/active-festival-icons`. */
 export const getFestivalIconSection = cache(
   async (): Promise<FestivalIconData | null> => {
     try {

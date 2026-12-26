@@ -1,13 +1,18 @@
+import type { FestivalIconPosition } from "@/types/api-festival-icon";
+import { FESTIVAL_ICON_POSITION_CLASS } from "@/lib/festival-icon-position";
+
 export function AnimatedSanta({
   src,
   name,
+  position = "top_right",
 }: {
   src: string;
   name: string;
+  position?: FestivalIconPosition;
 }) {
   return (
     <div
-      className="animated-santa pointer-events-none fixed top-0 right-1 z-[55] sm:right-3"
+      className={`animated-santa pointer-events-none fixed z-[55] ${FESTIVAL_ICON_POSITION_CLASS[position]}`}
       aria-hidden="true"
     >
       {/* Native img keeps the GIF animation; next/image can freeze GIF frames. */}

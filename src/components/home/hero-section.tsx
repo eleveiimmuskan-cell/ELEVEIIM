@@ -16,28 +16,58 @@ import { AnimatedCounter } from "@/components/shared/motion-wrapper";
 import { GlassButton } from "@/components/shared/glass-card";
 import { HeroPromoCarousel } from "@/components/home/hero-promo-carousel";
 import type { HeroBannerData, HeroCampaignSlide } from "@/types/api-hero-banner";
+import type { HomeSliderSlide } from "@/types/api-festival-icon";
 
 /** Background slides. The first slide is solid brand blue; the rest use photos. */
 const HERO_SECTION_ADVANCE_MS = 3000;
 const SWIPE_THRESHOLD_PX = 48;
 
-const HERO_SLIDE_BACKGROUNDS = [
-  { id: "hero-slide-blue", src: "", mobileSrc: "", tabletSrc: "", mobileMax: 639, hideCopy: false, caption: "none" },
-  { id: "hero-slide-award", src: "/images/home/hero-slide-award.jpeg", mobileSrc: "/images/home/award-mobile.jpeg", tabletSrc: "", mobileMax: 639, hideCopy: true, caption: "award" },
+const FALLBACK_PHOTO_SLIDES: HomeSliderSlide[] = [
   {
-    id: "hero-slide-award-2",
-    src: "/images/home/brand-%20ambassador.jpg",
-    mobileSrc: "/images/home/brand-ambassor-mobile.jpeg",
-    tabletSrc: "/images/home/brand-ambassor-tab.jpeg",
-    mobileMax: 639,
-    hideCopy: true,
-    caption: "ambassador",
+    id: "hero-slide-award",
+    name: "Award",
+    imageUrl: "/images/home/hero-slide-award.jpeg",
+    mobileImageUrl: "/images/home/award-mobile.jpeg",
+    tabletImageUrl: "",
+    text: '<p class="text-xl font-extrabold tracking-wide text-white sm:text-3xl">#GBC<span class="text-[#e3b15a]">2026</span>HONOURS</p><p class="mt-0 text-sm font-semibold text-white sm:text-xl">AI & Digital Education Excellence Award – 2026</p>',
   },
-] as const;
+  {
+    id: "hero-slide-ambassador",
+    name: "Brand ambassador",
+    imageUrl: "/images/home/brand-%20ambassador.jpg",
+    mobileImageUrl: "/images/home/brand-ambassor-mobile.jpeg",
+    tabletImageUrl: "/images/home/brand-ambassor-tab.jpeg",
+    text: '<p class="text-lg font-black tracking-wide sm:text-2xl"><span class="text-brand-accent">A FACE OF INSPIRATION.</span> <span class="text-white">A VISION FOR THE FUTURE.</span></p><p class="mt-1 text-sm font-semibold text-white sm:text-base">Proudly welcoming Nimrit Pratap Singh as the face of ELEVEIIM.</p>',
+  },
+];
 
 interface HeroSectionProps {
   banner?: HeroBannerData | null;
   campaigns?: HeroCampaignSlide[];
+  slides?: HomeSliderSlide[];
+}
+
+interface HeroBackgroundSlide {
+  id: string;
+  src: string;
+  mobileSrc: string;
+  tabletSrc: string;
+  hideCopy: boolean;
+  text: string;
+  hideTextOnMobile: boolean;
+}
+
+function sanitizeSliderHtml(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/javascript:/gi, "");
+}
+
+function mobileImageAlreadyHasCaption(slide: HomeSliderSlide): boolean {
+  return /face of inspiration|nimrit pratap singh/i.test(
+    `${slide.name} ${slide.text}`
+  );
 }
 
 interface HeroStat {
@@ -54,10 +84,10 @@ function HeroSlide({
   backgroundSrc,
   mobileSrc,
   tabletSrc,
-  mobileMax,
   priority,
   hideCopy,
-  caption,
+  text,
+  hideTextOnMobile,
 }: {
   data: HeroBannerData;
   stats: HeroStat[];
@@ -65,10 +95,10 @@ function HeroSlide({
   backgroundSrc: string;
   mobileSrc: string;
   tabletSrc: string;
-  mobileMax: number;
   priority: boolean;
   hideCopy: boolean;
-  caption: "none" | "award" | "ambassador";
+  text: string;
+  hideTextOnMobile: boolean;
 }) {
   return (
     <div
@@ -78,7 +108,7 @@ function HeroSlide({
     >
       {backgroundSrc ? (
         <picture className="pointer-events-none absolute inset-0 size-full">
-          {mobileSrc ? <source media={`(max-width: ${mobileMax}px)`} srcSet={mobileSrc} /> : null}
+          {mobileSrc ? <source media="(max-width: 639px)" srcSet={mobileSrc} /> : null}
           {tabletSrc ? <source media="(max-width: 1023px)" srcSet={tabletSrc} /> : null}
           <img
             src={backgroundSrc}
@@ -94,27 +124,14 @@ function HeroSlide({
         </picture>
       ) : null}
 
-      {caption === "award" ? (
-        <div className="pointer-events-none absolute inset-x-0 top-1 z-20 px-4 text-center sm:top-2">
-          <p className="text-xl font-extrabold tracking-wide text-white sm:text-3xl">
-            #GBC<span className="text-[#e3b15a]">2026</span>HONOURS
-          </p>
-          <p className="mt-0 text-sm font-semibold text-white sm:text-xl">
-            AI & Digital Education Excellence Award – 2026
-          </p>
-        </div>
-      ) : null}
-
-      {caption === "ambassador" ? (
-        <div className="pointer-events-none absolute inset-x-0 top-1 z-20 hidden px-4 text-center sm:top-2 lg:block">
-          <p className="text-lg font-black tracking-wide sm:text-2xl">
-            <span className="text-brand-accent">A FACE OF INSPIRATION.</span>{" "}
-            <span className="text-white">A VISION FOR THE FUTURE.</span>
-          </p>
-          <p className="mt-1 text-sm font-semibold text-white sm:text-base">
-            Proudly welcoming Nimrit Pratap Singh as the face of ELEVEIIM.
-          </p>
-        </div>
+      {text ? (
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-x-0 top-1 z-20 px-4 text-center sm:top-2",
+            hideTextOnMobile && "max-sm:hidden"
+          )}
+          dangerouslySetInnerHTML={{ __html: sanitizeSliderHtml(text) }}
+        />
       ) : null}
 
       <div className="absolute inset-0 z-10 mx-auto flex w-full max-w-7xl items-center px-4 py-8 sm:px-6 lg:px-8 lg:pb-16">
@@ -205,9 +222,32 @@ const FALLBACK_BANNER: HeroBannerData = {
 export function HeroSection({
   banner,
   campaigns = [],
+  slides: apiSlides = [],
 }: HeroSectionProps) {
   const data = banner ?? FALLBACK_BANNER;
-  const slides = HERO_SLIDE_BACKGROUNDS;
+  const photoSlides = apiSlides.length > 0 ? apiSlides : FALLBACK_PHOTO_SLIDES;
+  const slides: HeroBackgroundSlide[] = [
+    {
+      id: "hero-slide-blue",
+      src: "",
+      mobileSrc: "",
+      tabletSrc: "",
+      hideCopy: false,
+      text: "",
+      hideTextOnMobile: false,
+    },
+    ...photoSlides.map((slide) => ({
+      id: slide.id,
+      src: slide.imageUrl,
+      mobileSrc: slide.mobileImageUrl,
+      tabletSrc: slide.tabletImageUrl,
+      hideCopy: true,
+      text: slide.text,
+      hideTextOnMobile: Boolean(
+        slide.mobileImageUrl && mobileImageAlreadyHasCaption(slide)
+      ),
+    })),
+  ];
   const stats: HeroStat[] = [
     {
       id: "live-courses",
@@ -353,9 +393,9 @@ export function HeroSection({
                 backgroundSrc={slide.src}
                 mobileSrc={slide.mobileSrc}
                 tabletSrc={slide.tabletSrc}
-                mobileMax={slide.mobileMax}
                 hideCopy={slide.hideCopy}
-                caption={slide.caption}
+                text={slide.text}
+                hideTextOnMobile={slide.hideTextOnMobile}
                 priority={slideIndex === 1}
               />
             ))}
